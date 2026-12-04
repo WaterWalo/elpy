@@ -272,7 +272,7 @@ h1, h2, h3 { line-height: 1.1; margin: 0; letter-spacing: -0.02em; }
    HERO
    ========================================================= */
 .hero {
-  position: relative; overflow: hidden;
+  position: relative; overflow: hidden; overflow: clip;
   min-height: min(92vh, 860px);
   display: grid; place-items: center;
   padding: 80px 20px 72px;
@@ -291,6 +291,58 @@ h1, h2, h3 { line-height: 1.1; margin: 0; letter-spacing: -0.02em; }
 @keyframes hero-sweep { from { left: 0; } to { left: 100%; } }
 
 .hero-inner { text-align: center; max-width: 760px; }
+
+/* --- Bouton son du hero --- */
+.sound {
+  position: absolute; top: 20px; right: max(20px, calc((100vw - var(--maxw)) / 2 + 20px));
+  z-index: 5; display: grid; justify-items: end; gap: 10px;
+}
+.sound-pill {
+  display: flex; align-items: center;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  border: 1px solid var(--line); border-radius: 999px;
+  backdrop-filter: blur(8px);
+  transition: border-color .2s;
+}
+.sound-pill:hover { border-color: var(--dim); }
+.sound.is-on .sound-pill { border-color: color-mix(in srgb, var(--c-amber) 55%, var(--line)); }
+.sound-btn, .sound-next {
+  display: inline-flex; align-items: center; gap: 9px;
+  background: none; border: 0; color: var(--muted); cursor: pointer;
+  font: 500 13px var(--mono);
+}
+.sound-btn { padding: 8px 14px 8px 12px; border-radius: 999px; }
+.sound-btn:hover, .sound-next:hover { color: var(--text); }
+.sound.is-on .sound-btn { color: var(--text); }
+.sound-ico { width: 18px; height: 18px; display: grid; place-items: center; }
+.sound-ico svg { width: 18px; height: 18px; }
+.sound-label { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sound-next { padding: 8px 12px 8px 4px; }
+.sound-next[hidden] { display: none; }
+.sound-next svg { width: 16px; height: 16px; }
+
+/* mini égaliseur animé quand ça joue */
+.eq { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+.eq i { width: 3px; border-radius: 1px; background: var(--c-amber); animation: eq 0.86s ease-in-out infinite; }
+.eq i:nth-child(1) { height: 60%; animation-delay: -.2s; background: var(--c-teal); }
+.eq i:nth-child(2) { height: 100%; animation-delay: -.5s; }
+.eq i:nth-child(3) { height: 40%; animation-delay: -.1s; background: var(--c-coral); }
+@keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.eq i { transform-origin: bottom; }
+
+.sound-pop {
+  width: min(280px, calc(100vw - 40px)); padding: 16px; text-align: left;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 20px 50px -20px rgba(0,0,0,.8);
+  animation: pop-in .18s ease-out;
+}
+.sound-pop[hidden] { display: none; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-6px); } }
+.sound-pop-title { margin: 0 0 4px; font-weight: 700; font-size: 17px; }
+.sound-pop-text { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.sound-pop-actions { display: flex; gap: 8px; }
+.btn-sm { padding: 9px 14px; font-size: 14px; border-radius: 7px; white-space: nowrap; justify-content: center; }
+.sound-pop-actions .btn-sm { flex: 1; }
 .avatar-wrap {
   position: relative; width: 200px; height: 200px;
   margin: -30px auto -8px;

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=6">
   <script>
     // Décide avant l'affichage si l'intro doit jouer (évite qu'elle flashe au refresh)
     (function () {
@@ -97,6 +97,27 @@
     <!-- ============ HERO ============ -->
     <header class="hero">
       <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
+
+      <!-- Bouton son : coupé par défaut, propose d'activer l'audio -->
+      <div class="sound" id="sound">
+        <div class="sound-pill">
+          <button class="sound-btn" id="sound-btn" type="button" aria-pressed="false" aria-haspopup="dialog">
+            <span class="sound-ico" id="sound-ico" aria-hidden="true"></span>
+            <span class="sound-label" id="sound-label">Son coupé</span>
+          </button>
+          <button class="sound-next" id="sound-next" type="button" aria-label="Beat suivant" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8 6-8 6zM16 6h2v12h-2z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="sound-pop" id="sound-pop" role="dialog" aria-labelledby="sound-pop-title" hidden>
+          <p class="sound-pop-title" id="sound-pop-title">Mettre le son?</p>
+          <p class="sound-pop-text">Les beats d'elpy! vont jouer en boucle, un après l'autre.</p>
+          <div class="sound-pop-actions">
+            <button class="btn btn-primary btn-sm" id="sound-yes" type="button">Oui, envoie</button>
+            <button class="btn btn-ghost btn-sm" id="sound-no" type="button">Non merci</button>
+          </div>
+        </div>
+      </div>
       <div class="hero-inner">
         <div class="avatar-wrap">
           <canvas class="avatar-viz" id="avatar-viz" aria-hidden="true"></canvas>
@@ -290,8 +311,8 @@
     <button class="replay" id="replay" type="button">↻ Rejouer l'intro</button>
   </footer>
 
-  <script src="js/clips.js?v=2"></script>
-  <script src="js/intro.js?v=2"></script>
-  <script src="js/main.js?v=2"></script>
+  <script src="js/clips.js?v=6"></script>
+  <script src="js/intro.js?v=6"></script>
+  <script src="js/main.js?v=6"></script>
 </body>
 </html>

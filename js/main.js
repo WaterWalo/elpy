@@ -24,7 +24,8 @@
     root.appendChild(ph);
   })();
 
-  /* ---------- Visualiseur circulaire autour de l'avatar (140 BPM) ---------- */
+  /* ---------- Visualiseur circulaire autour de l'avatar ----------
+     Réagit seulement au vrai son. Son coupé = anneau calme et immobile. */
   (function avatarViz() {
     const canvas = document.getElementById("avatar-viz");
     if (!canvas) return;
@@ -32,11 +33,11 @@
     const N = 72;            // nombre de barres
     const R0 = 66;           // rayon intérieur (juste après l'anneau de l'avatar)
     const LEN = 28;          // longueur max d'une barre
-    const BEAT = 60 / 140;   // durée d'un temps en secondes
+    const REST = 3;          // longueur d'une barre au repos
     const COLORS = ["#4fa89c", "#5f97cf", "#8f83cf", "#c27fa6", "#d4705f", "#d4a24c", "#84b26c"];
     const levels = new Float32Array(N);
-    const jitter = Array.from({ length: N }, () => Math.random() * Math.PI * 2);
-    let size = 0, raf = 0, running = false;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let size = 0, raf = 0, running = false, visible = true, freq = null;
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -44,6 +45,7 @@
       canvas.width = size * dpr;
       canvas.height = size * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      paint();
     }
 
     // Couleur interpolée le long de la palette selon la position autour du cercle
@@ -58,61 +60,168 @@
     }
     const barColors = Array.from({ length: N }, (_, i) => colorAt(i / N));
 
-    function draw(time) {
-      const t = time / 1000;
-      const beatPos = t / BEAT;
-      const phase = beatPos % 1;
-      const beatIdx = Math.floor(beatPos) % 4;
-      const kick = Math.exp(-phase * 5);                                       // chaque temps
-      const snare = beatIdx % 2 === 1 ? Math.exp(-phase * 4) : 0;            // temps 2 et 4
-      const hat = Math.exp(-((beatPos * 2) % 1) * 9);                         // croches
+    function isLive() {
+      const au = window.ElpyAudio;
+      return !!(au && au.analyser && au.isPlaying());
+    }
 
+    // Dessine l'état actuel des barres
+    function paint() {
       ctx.clearRect(0, 0, size, size);
       const c = size / 2;
       ctx.lineCap = "round";
       ctx.lineWidth = 3;
-
       for (let i = 0; i < N; i++) {
-        // spectre en miroir : graves en bas, aigus en haut
-        const ang = (i / N) * Math.PI * 2;
-        const band = 1 - Math.abs(Math.cos(ang / 2)); // 0 en haut → 1 en bas
-        const low = band, high = 1 - band;
-        const wob = 0.5 + 0.5 * Math.sin(t * 3.1 + jitter[i]);
-        let target =
-          kick * Math.pow(low, 1.6) * 0.95 +
-          snare * Math.exp(-Math.pow((band - 0.5) / 0.22, 2)) * 0.7 +
-          hat * Math.pow(high, 2) * 0.45 +
-          wob * 0.16;
-        target = Math.min(1, target);
-        const v = levels[i];
-        levels[i] = v + (target - v) * (target > v ? 0.55 : 0.12);
-
-        const len = 3 + levels[i] * LEN;
-        const a = ang - Math.PI / 2;
+        const a = (i / N) * Math.PI * 2 - Math.PI / 2;
+        const len = REST + levels[i] * LEN;
         const cos = Math.cos(a), sin = Math.sin(a);
         ctx.strokeStyle = barColors[i];
-        ctx.globalAlpha = 0.45 + levels[i] * 0.5;
+        ctx.globalAlpha = 0.3 + levels[i] * 0.65;
         ctx.beginPath();
         ctx.moveTo(c + cos * R0, c + sin * R0);
         ctx.lineTo(c + cos * (R0 + len), c + sin * (R0 + len));
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      if (running) raf = requestAnimationFrame(draw);
     }
 
-    function start() { if (!running) { running = true; raf = requestAnimationFrame(draw); } }
-    function stop() { running = false; cancelAnimationFrame(raf); }
+    function frame() {
+      const live = isLive();
+      if (live) {
+        const an = window.ElpyAudio.analyser;
+        if (!freq || freq.length !== an.frequencyBinCount) freq = new Uint8Array(an.frequencyBinCount);
+        an.getByteFrequencyData(freq);
+      }
+      let peak = 0;
+      for (let i = 0; i < N; i++) {
+        let target = 0;
+        if (live) {
+          // spectre en miroir : graves en bas du cercle, aigus en haut
+          const high = Math.abs(Math.cos((i / N) * Math.PI)); // 1 en haut → 0 en bas
+          const bin = Math.min(freq.length - 1, Math.floor(1 + Math.pow(high, 1.7) * 110));
+          target = Math.min(1, Math.pow(freq[bin] / 255, 1.6) * (0.9 + high * 0.6));
+        }
+        const v = levels[i];
+        levels[i] = v + (target - v) * (target > v ? 0.55 : 0.14);
+        if (levels[i] > peak) peak = levels[i];
+      }
+      paint();
+      // son coupé et barres retombées : on arrête la boucle
+      if (!live && peak < 0.003) { levels.fill(0); paint(); running = false; return; }
+      raf = requestAnimationFrame(frame);
+    }
+
+    function wake() {
+      if (reduced || running || !visible) return;
+      running = true;
+      raf = requestAnimationFrame(frame);
+    }
 
     resize();
     window.addEventListener("resize", resize);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) wake();
+      else { cancelAnimationFrame(raf); running = false; }
+    }).observe(canvas);
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      levels.fill(0.35);
-      draw(0);
-      return;
+    window.ElpyViz = { wake };
+  })();
+
+  /* ---------- Lecteur : les beats d'elpy en boucle (coupé par défaut) ---------- */
+  (function soundPlayer() {
+    const TRACKS = [
+      { file: "audio/BARBIES.mp3", title: "BARBIES" },
+      { file: "audio/JOIE-VERT.mp3", title: "JOIE VERT" },
+      { file: "audio/500.mp3", title: "500" },
+      { file: "audio/BUILD-A-GAP.mp3", title: "BUILD A GAP" },
+      { file: "audio/DIFFERENT-STASH.mp3", title: "DIFFERENT STASH" },
+    ];
+    const ICON_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    const ICON_ON = '<span class="eq"><i></i><i></i><i></i></span>';
+
+    const root = document.getElementById("sound");
+    const btn = document.getElementById("sound-btn");
+    const ico = document.getElementById("sound-ico");
+    const label = document.getElementById("sound-label");
+    const next = document.getElementById("sound-next");
+    const pop = document.getElementById("sound-pop");
+    const yes = document.getElementById("sound-yes");
+    const no = document.getElementById("sound-no");
+
+    const audio = new Audio();
+    audio.preload = "none";
+    let idx = 0, consented = false, actx = null;
+    const api = { analyser: null, isPlaying: () => !audio.paused && !audio.ended };
+    window.ElpyAudio = api;
+
+    function render() {
+      const on = api.isPlaying();
+      if (window.ElpyViz) window.ElpyViz.wake();
+      root.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", String(on));
+      ico.innerHTML = on ? ICON_ON : ICON_OFF;
+      label.textContent = on ? TRACKS[idx].title : "Son coupé";
+      btn.setAttribute("aria-label", on ? `Couper le son (en cours : ${TRACKS[idx].title})` : "Activer le son");
+      next.hidden = !consented;
     }
-    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(canvas);
+
+    function load(i) {
+      idx = (i + TRACKS.length) % TRACKS.length;
+      audio.src = TRACKS[idx].file;
+    }
+
+    function setupGraph() {
+      // Analyse du son pour le visualiseur autour de l'avatar
+      if (actx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = new AC();
+      const src = actx.createMediaElementSource(audio);
+      const analyser = actx.createAnalyser();
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = 0.72;
+      src.connect(analyser);
+      analyser.connect(actx.destination);
+      api.analyser = analyser;
+    }
+
+    function play() {
+      setupGraph();
+      if (actx && actx.state === "suspended") actx.resume();
+      if (!audio.src) load(0);
+      audio.volume = 0.85;
+      audio.play().catch(() => render());
+    }
+
+    function openPop() { pop.hidden = false; yes.focus({ preventScroll: true }); }
+    function closePop() { pop.hidden = true; }
+
+    btn.addEventListener("click", () => {
+      if (api.isPlaying()) { audio.pause(); return; }
+      if (consented) { play(); return; }
+      pop.hidden ? openPop() : closePop();
+    });
+    yes.addEventListener("click", () => { consented = true; closePop(); play(); });
+    no.addEventListener("click", () => { closePop(); btn.focus(); });
+    next.addEventListener("click", () => { load(idx + 1); play(); });
+
+    // un beat après l'autre, et on recommence au début
+    audio.addEventListener("ended", () => { load(idx + 1); play(); });
+    ["play", "pause", "playing"].forEach((ev) => audio.addEventListener(ev, render));
+    let fails = 0; // évite de boucler à l'infini si aucun fichier ne charge
+    audio.addEventListener("playing", () => { fails = 0; });
+    audio.addEventListener("error", () => {
+      if (consented && ++fails < TRACKS.length) { load(idx + 1); play(); } else render();
+    });
+
+    document.addEventListener("click", (e) => { if (!pop.hidden && !root.contains(e.target)) closePop(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) { closePop(); btn.focus(); } });
+
+    // si quelqu'un lance une vidéo YouTube, on coupe le beat
+    document.addEventListener("click", (e) => { if (e.target.closest(".yt")) audio.pause(); }, true);
+
+    render();
   })();
 
   /* ---------- Motifs décoratifs dans les cartes de liens ---------- */
