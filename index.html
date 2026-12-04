@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>elpy! · Beatmaker québécois</title>
+  <meta name="description" content="elpy!, beatmaker du Québec. Beats sur BeatStars, samples gratuits, et « Un tour de track avec elpy! » sur YouTube.">
+  <meta name="theme-color" content="#0f1113">
+  <meta property="og:title" content="elpy! · Beatmaker québécois">
+  <meta property="og:description" content="Beats, samples gratuits et « Un tour de track avec elpy! ».">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1113'/%3E%3Crect x='10' y='14' width='30' height='9' rx='2' fill='%234fa89c'/%3E%3Crect x='22' y='28' width='32' height='9' rx='2' fill='%23d4a24c'/%3E%3Crect x='10' y='42' width='22' height='9' rx='2' fill='%23d4705f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <script>
+    // Décide avant l'affichage si l'intro doit jouer (évite qu'elle flashe au refresh)
+    (function () {
+      var seen = false;
+      try { seen = sessionStorage.getItem("elpy-intro") === "1"; } catch (e) {}
+      var forced = /[?&]intro\b/.test(location.search);
+      var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || (seen && !forced)) document.documentElement.classList.add("intro-seen");
+    })();
+  </script>
+</head>
+<body class="is-intro">
+
+  <!-- ============ INTRO : playlist FL Studio ============ -->
+  <div id="intro" class="intro" aria-hidden="true">
+    <div class="fl">
+      <div class="fl-menubar">
+        <span>FILE</span><span>EDIT</span><span>ADD</span><span>PATTERNS</span><span>VIEW</span><span>OPTIONS</span><span>TOOLS</span><span>HELP</span>
+        <span class="fl-project">tour_de_track.flp</span>
+      </div>
+      <div class="fl-toolbar">
+        <div class="fl-mode"><span class="on">PAT</span><span>SONG</span></div>
+        <div class="fl-transport">
+          <span class="fl-btn fl-play" title="Play"></span>
+          <span class="fl-btn fl-stop" title="Stop"></span>
+          <span class="fl-btn fl-rec" title="Record"></span>
+        </div>
+        <div class="fl-lcd"><small>BPM</small><b>140.000</b></div>
+        <div class="fl-lcd fl-time"><small>B:S:T</small><b id="fl-time">1:01:00</b></div>
+        <div class="fl-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="fl-hint">Hint: elpy! est en train de cooker…</div>
+      </div>
+      <div class="fl-body">
+        <aside class="fl-browser">
+          <div class="fl-browser-title">Browser · All</div>
+          <ul>
+            <li class="dir">Current project</li>
+            <li class="dir">Recent files</li>
+            <li class="dir open">elpy! samples</li>
+            <li class="file">piano_triste_Cm.wav</li>
+            <li class="file">guitare_sample_FR.wav</li>
+            <li class="file">808_qc_glide.wav</li>
+            <li class="file">hat_roll_140.wav</li>
+            <li class="file">tag_elpy.wav</li>
+            <li class="dir">Packs</li>
+            <li class="dir">Plugin database</li>
+            <li class="dir">Fausses notes (ne pas ouvrir)</li>
+          </ul>
+        </aside>
+        <section class="fl-playlist">
+          <div class="fl-pl-title">Playlist · Arrangement › <b>un tour de track</b></div>
+          <div class="fl-pl-grid">
+            <div class="fl-ruler" id="fl-ruler"></div>
+            <div class="fl-tracks" id="fl-tracks"></div>
+            <div class="fl-playhead" id="fl-playhead"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="intro-logo" id="intro-logo">
+      <span style="--c:var(--c-teal)">e</span><span style="--c:var(--c-amber)">l</span><span style="--c:var(--c-coral)">p</span><span style="--c:var(--c-violet)">y</span><span style="--c:var(--c-sage)">!</span>
+    </div>
+    <button class="intro-skip" id="intro-skip" type="button">Passer <kbd>Échap</kbd></button>
+  </div>
+
+  <!-- ============ NAV ============ -->
+  <nav class="nav" aria-label="Navigation principale">
+    <a class="nav-logo" href="#top">elpy<span>!</span></a>
+    <div class="nav-links">
+      <a href="#liens">Liens</a>
+      <a href="#beats">Beats</a>
+      <a href="#tour">Tour de track</a>
+      <a href="#videos">Vidéos</a>
+    </div>
+    <a class="nav-cta" href="https://www.beatstars.com/elpy" target="_blank" rel="noopener">
+      <span class="dot"></span>BeatStars
+    </a>
+  </nav>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <header class="hero">
+      <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="avatar-wrap">
+          <canvas class="avatar-viz" id="avatar-viz" aria-hidden="true"></canvas>
+          <img class="avatar" src="https://yt3.googleusercontent.com/4vrBcs12saJW7qcKZpq_sXgfMLB0Qv2o1VLZvPPZhsdPKPNAHGdultEAVenuwQxlE5K-KnKS=s400-c-k-c0x00ffffff-no-rj" alt="elpy!" width="112" height="112">
+        </div>
+        <p class="kicker">Beatmaker · Québec</p>
+        <h1 class="logo">elpy<span>!</span></h1>
+        <p class="tagline">Des prods, des vidéos trop bonnes, pis des artistes qui débarquent au studio pour faire <em>un tour de track</em>.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://www.beatstars.com/elpy" target="_blank" rel="noopener">
+            Acheter des beats <span aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-ghost" href="#tour">▶ Voir un tour de track</a>
+        </div>
+        <ul class="stats">
+          <li><b>400+</b><span>prods sur BeatStars</span></li>
+          <li><b>13k+</b><span>écoutes</span></li>
+          <li><b>180+</b><span>vidéos YouTube</span></li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- ============ LIENS (remplace le Linktree) ============ -->
+    <section class="section" id="liens">
+      <div class="section-head">
+        <p class="eyebrow">Mes liens</p>
+        <h2>Choisis ta piste</h2>
+      </div>
+
+      <div class="playlist">
+        <a class="track track--feature" style="--c:var(--c-amber)" href="https://www.beatstars.com/elpy" target="_blank" rel="noopener">
+          <span class="track-label">Beats</span>
+          <span class="clip">
+            <span class="clip-head">beatstars.com/elpy</span>
+            <span class="clip-body">
+              <strong>Beats &amp; samples gratuits</strong>
+              <small>400+ prods · leases à partir de 30 $ · samples gratuits</small>
+            </span>
+            <span class="clip-notes" data-seed="11"></span>
+          </span>
+        </a>
+
+        <a class="track" style="--c:var(--c-coral)" href="https://www.youtube.com/@elpyyyy" target="_blank" rel="noopener">
+          <span class="track-label">YouTube</span>
+          <span class="clip">
+            <span class="clip-head">@elpyyyy</span>
+            <span class="clip-body"><strong>Vidéos cool</strong><small>Un tour de track, tutos, défis de prod</small></span>
+            <span class="clip-notes" data-seed="3"></span>
+          </span>
+        </a>
+
+        <a class="track" style="--c:var(--c-teal)" href="https://www.youtube.com/@prodbyelpy" target="_blank" rel="noopener">
+          <span class="track-label">Stash</span>
+          <span class="clip">
+            <span class="clip-head">@prodbyelpy</span>
+            <span class="clip-body"><strong>elpy's beat stash</strong><small>Les prods en écoute sur YouTube</small></span>
+            <span class="clip-notes" data-seed="7"></span>
+          </span>
+        </a>
+
+        <a class="track" style="--c:var(--c-violet)" href="https://www.instagram.com/prodbyelpy" target="_blank" rel="noopener">
+          <span class="track-label">Insta</span>
+          <span class="clip">
+            <span class="clip-head">@prodbyelpy</span>
+            <span class="clip-body"><strong>Instagram</strong><small>DM pour stems, trackouts pis collabs</small></span>
+            <span class="clip-notes" data-seed="19"></span>
+          </span>
+        </a>
+
+        <a class="track" style="--c:var(--c-rose)" href="https://www.tiktok.com/@elpyy__" target="_blank" rel="noopener">
+          <span class="track-label">TikTok</span>
+          <span class="clip">
+            <span class="clip-head">@elpyy__</span>
+            <span class="clip-body"><strong>TikTok</strong><small>Des cooks en format court</small></span>
+            <span class="clip-notes" data-seed="23"></span>
+          </span>
+        </a>
+
+        <p class="playlist-sep">Ma musique</p>
+
+        <a class="track" style="--c:var(--c-sage)" href="https://open.spotify.com/intl-fr/artist/0Gmf9HWQAcCy6iZdJlRF1m" target="_blank" rel="noopener">
+          <span class="track-label">Spotify</span>
+          <span class="clip">
+            <span class="clip-head">elpy</span>
+            <span class="clip-body"><strong>Spotify</strong><small>Mes sons à moi</small></span>
+            <span class="clip-wave" data-seed="5"></span>
+          </span>
+        </a>
+
+        <a class="track" style="--c:var(--c-sky)" href="https://music.apple.com/us/artist/elpy/6792152412" target="_blank" rel="noopener">
+          <span class="track-label">Apple</span>
+          <span class="clip">
+            <span class="clip-head">elpy</span>
+            <span class="clip-body"><strong>Apple Music</strong><small>Même affaire, autre app</small></span>
+            <span class="clip-wave" data-seed="13"></span>
+          </span>
+        </a>
+
+        <a class="track" style="--c:var(--c-coral)" href="https://www.youtube.com/@elpyofficiel" target="_blank" rel="noopener">
+          <span class="track-label">Clips</span>
+          <span class="clip">
+            <span class="clip-head">@elpyofficiel</span>
+            <span class="clip-body"><strong>YouTube musique</strong><small>La chaîne officielle d'elpy artiste</small></span>
+            <span class="clip-wave" data-seed="29"></span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ BEATSTARS ============ -->
+    <section class="section beats" id="beats">
+      <div class="beats-pitch">
+        <p class="eyebrow">Channel rack · BeatStars</p>
+        <h2>Le beat store</h2>
+        <p class="lead">Plus de 400 prods prêtes à recevoir ta voix. Des type beats yves! × sosocamo, de la trap, du mélodique, pis des samples gratuits pour les beatmakers.</p>
+        <ul class="perks">
+          <li style="--c:var(--c-amber)"><b>Leases</b> à partir de 30 $</li>
+          <li style="--c:var(--c-sage)"><b>Samples</b> gratuits à télécharger</li>
+          <li style="--c:var(--c-violet)"><b>Stems / trackouts</b> sur demande</li>
+        </ul>
+        <a class="btn btn-primary" href="https://www.beatstars.com/elpy" target="_blank" rel="noopener">Voir tous les beats <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="rack" role="list">
+        <div class="rack-head"><span>Derniers beats</span><span class="rack-swing">SWING ◐</span></div>
+        <!-- rangées générées par main.js -->
+        <div id="rack-rows"></div>
+        <a class="rack-more" href="https://www.beatstars.com/elpy" target="_blank" rel="noopener">+ 400 autres sur BeatStars</a>
+      </div>
+    </section>
+
+    <!-- ============ UN TOUR DE TRACK ============ -->
+    <section class="section" id="tour">
+      <div class="section-head">
+        <p class="eyebrow">La série</p>
+        <h2>Un tour de track avec elpy!</h2>
+        <p class="lead">Un·e artiste débarque au studio. On ouvre le projet, on décortique la track couche par couche : la prod, les prises de voix, les choix qui font que ça marche.</p>
+      </div>
+
+      <div class="episode-feature">
+        <button class="yt" type="button" data-id="TRKBWpfqMa0" aria-label="Lire : K!RA OJI, Un tour de track avec elpy!">
+          <img src="https://i.ytimg.com/vi/TRKBWpfqMa0/hqdefault.jpg" alt="" loading="lazy">
+          <span class="yt-play" aria-hidden="true"></span>
+        </button>
+        <div class="episode-meta">
+          <span class="badge">Nouvel épisode</span>
+          <h3>K!RA OJI</h3>
+          <p>Le plus récent tour de track. Clique pour l'écouter direct ici.</p>
+          <a class="link" href="https://www.youtube.com/playlist?list=PLWUA5m-0Ui_w" target="_blank" rel="noopener">Toute la playlist →</a>
+        </div>
+      </div>
+
+      <div class="episodes" id="episodes"></div>
+
+      <div class="callout">
+        <div>
+          <h3>Tu veux ton tour de track?</h3>
+          <p>T'es artiste pis t'as une track à défendre? Écris à elpy! sur Insta.</p>
+        </div>
+        <a class="btn btn-ghost" href="https://www.instagram.com/prodbyelpy" target="_blank" rel="noopener">DM @prodbyelpy</a>
+      </div>
+    </section>
+
+    <!-- ============ VIDÉOS ============ -->
+    <section class="section" id="videos">
+      <div class="section-head">
+        <p class="eyebrow">Mixer · Vidéos trop bonnes</p>
+        <h2>Apprends à cooker</h2>
+        <p class="lead">Mélodies, samples, défis absurdes : des vidéos pour les beatmakers qui veulent progresser (ou rire un peu).</p>
+      </div>
+      <div class="episodes episodes--videos" id="videos-grid"></div>
+      <div class="center">
+        <a class="btn btn-ghost" href="https://www.youtube.com/@elpyyyy/videos" target="_blank" rel="noopener">Toutes les vidéos sur YouTube</a>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section contact" id="contact">
+      <p class="eyebrow">Contact</p>
+      <h2>Stems, trackouts, collabs</h2>
+      <p class="lead">Pour les stems ou une collab, le plus rapide c'est Instagram. Sinon, par courriel.</p>
+      <div class="cta-row cta-row--center">
+        <a class="btn btn-primary" href="https://www.instagram.com/prodbyelpy" target="_blank" rel="noopener">Instagram @prodbyelpy</a>
+        <a class="btn btn-ghost" href="mailto:prodlouii@gmail.com">prodlouii@gmail.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>elpy<b>!</b> · Québec</span>
+    <button class="replay" id="replay" type="button">↻ Rejouer l'intro</button>
+  </footer>
+
+  <script src="js/clips.js?v=2"></script>
+  <script src="js/intro.js?v=2"></script>
+  <script src="js/main.js?v=2"></script>
+</body>
+</html>
