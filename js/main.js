@@ -149,10 +149,13 @@
     const pop = document.getElementById("sound-pop");
     const yes = document.getElementById("sound-yes");
     const no = document.getElementById("sound-no");
+    const endPop = document.getElementById("sound-end");
+    const endGo = document.getElementById("sound-end-go");
+    const endStay = document.getElementById("sound-end-stay");
 
     const audio = new Audio();
     audio.preload = "none";
-    let idx = 0, consented = false, actx = null;
+    let idx = 0, consented = false, actx = null, endShown = false;
     const api = { analyser: null, isPlaying: () => !audio.paused && !audio.ended };
     window.ElpyAudio = api;
 
@@ -170,6 +173,8 @@
     }
 
     function load(i) {
+      // retour au premier beat = la playlist a fait un tour complet
+      if (i >= TRACKS.length && !endShown) { endShown = true; openEnd(); }
       idx = (i + TRACKS.length) % TRACKS.length;
       audio.src = TRACKS[idx].file;
     }
@@ -199,6 +204,12 @@
 
     function openPop() { pop.hidden = false; root.classList.add("is-open"); yes.focus({ preventScroll: true }); }
     function closePop() { pop.hidden = true; root.classList.remove("is-open"); }
+    // la musique continue pendant que le popup BeatStars est affiché
+    function openEnd() { endPop.hidden = false; endGo.focus({ preventScroll: true }); }
+    function closeEnd() { endPop.hidden = true; }
+
+    endGo.addEventListener("click", () => { audio.pause(); closeEnd(); });
+    endStay.addEventListener("click", () => { closeEnd(); btn.focus({ preventScroll: true }); });
 
     btn.addEventListener("click", () => {
       if (api.isPlaying()) { audio.pause(); return; }
@@ -219,8 +230,16 @@
       if (consented && ++fails < TRACKS.length) { load(idx + 1); play(); } else render();
     });
 
-    document.addEventListener("click", (e) => { if (!pop.hidden && !root.contains(e.target)) closePop(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) { closePop(); btn.focus(); } });
+    document.addEventListener("click", (e) => {
+      if (root.contains(e.target)) return;
+      if (!pop.hidden) closePop();
+      if (!endPop.hidden) closeEnd();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!pop.hidden) { closePop(); btn.focus(); }
+      if (!endPop.hidden) { closeEnd(); btn.focus({ preventScroll: true }); }
+    });
 
     // si quelqu'un lance une vidéo YouTube, on coupe le beat
     document.addEventListener("click", (e) => { if (e.target.closest(".yt")) audio.pause(); }, true);

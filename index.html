@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=10">
   <script>
     // Décide avant l'affichage si l'intro doit jouer (évite qu'elle flashe au refresh)
     (function () {
@@ -122,6 +122,15 @@
           <div class="sound-pop-actions">
             <button class="btn btn-primary btn-sm" id="sound-yes" type="button">Oui, envoie</button>
             <button class="btn btn-ghost btn-sm" id="sound-no" type="button">Non merci</button>
+          </div>
+        </div>
+        <!-- Après un tour complet de la playlist : invitation vers BeatStars -->
+        <div class="sound-pop" id="sound-end" role="dialog" aria-labelledby="sound-end-title" hidden>
+          <p class="sound-pop-title" id="sound-end-title">T'as fait le tour!</p>
+          <p class="sound-pop-text">Y'a plus de 400 autres beats d'elpy! sur BeatStars. Va les écouter là-bas.</p>
+          <div class="sound-pop-actions sound-pop-actions--stack">
+            <a class="btn btn-primary btn-sm" id="sound-end-go" href="https://www.beatstars.com/elpy" target="_blank" rel="noopener">Écouter sur BeatStars</a>
+            <button class="btn btn-ghost btn-sm" id="sound-end-stay" type="button">Rester ici</button>
           </div>
         </div>
       </div>
@@ -318,8 +327,8 @@
     <button class="replay" id="replay" type="button">↻ Rejouer l'intro</button>
   </footer>
 
-  <script src="js/clips.js?v=8"></script>
-  <script src="js/intro.js?v=8"></script>
-  <script src="js/main.js?v=8"></script>
+  <script src="js/clips.js?v=10"></script>
+  <script src="js/intro.js?v=10"></script>
+  <script src="js/main.js?v=10"></script>
 </body>
 </html>
