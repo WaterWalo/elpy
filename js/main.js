@@ -145,6 +145,7 @@
     const ico = document.getElementById("sound-ico");
     const label = document.getElementById("sound-label");
     const next = document.getElementById("sound-next");
+    const stopBtn = document.getElementById("sound-stop");
     const pop = document.getElementById("sound-pop");
     const yes = document.getElementById("sound-yes");
     const no = document.getElementById("sound-no");
@@ -163,7 +164,9 @@
       ico.innerHTML = on ? ICON_ON : ICON_OFF;
       label.textContent = on ? TRACKS[idx].title : "Son coupé";
       btn.setAttribute("aria-label", on ? `Couper le son (en cours : ${TRACKS[idx].title})` : "Activer le son");
+      stopBtn.hidden = !on;
       next.hidden = !consented;
+      root.classList.toggle("is-consented", consented);
     }
 
     function load(i) {
@@ -194,8 +197,8 @@
       audio.play().catch(() => render());
     }
 
-    function openPop() { pop.hidden = false; yes.focus({ preventScroll: true }); }
-    function closePop() { pop.hidden = true; }
+    function openPop() { pop.hidden = false; root.classList.add("is-open"); yes.focus({ preventScroll: true }); }
+    function closePop() { pop.hidden = true; root.classList.remove("is-open"); }
 
     btn.addEventListener("click", () => {
       if (api.isPlaying()) { audio.pause(); return; }
@@ -205,6 +208,7 @@
     yes.addEventListener("click", () => { consented = true; closePop(); play(); });
     no.addEventListener("click", () => { closePop(); btn.focus(); });
     next.addEventListener("click", () => { load(idx + 1); play(); });
+    stopBtn.addEventListener("click", () => { audio.pause(); btn.focus(); });
 
     // un beat après l'autre, et on recommence au début
     audio.addEventListener("ended", () => { load(idx + 1); play(); });

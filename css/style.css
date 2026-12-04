@@ -318,7 +318,33 @@ h1, h2, h3 { line-height: 1.1; margin: 0; letter-spacing: -0.02em; }
 .sound-ico svg { width: 18px; height: 18px; }
 .sound-label { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sound-next { padding: 8px 12px 8px 4px; }
-.sound-next[hidden] { display: none; }
+.sound-next[hidden], .sound-stop[hidden] { display: none; }
+
+/* bouton stop : visible pendant la lecture */
+.sound-stop {
+  display: inline-grid; place-items: center;
+  width: 26px; height: 26px; margin-right: 4px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--line);
+  background: var(--panel-2); color: var(--text); cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s;
+}
+.sound-stop svg { width: 12px; height: 12px; }
+.sound-stop:hover { background: var(--c-coral); border-color: var(--c-coral); color: #160d0b; }
+.sound.is-on .sound-btn { padding-right: 8px; }
+
+/* invitation : texte + flèche qui pointe vers le bouton (son coupé seulement) */
+.sound-hint {
+  position: absolute; right: calc(100% + 8px); top: 50%; translate: 0 -50%;
+  margin: 0; display: flex; align-items: center; gap: 6px;
+  font: 500 13px var(--mono); color: #d9bf8a; white-space: nowrap;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.sound-hint .short { display: none; }
+.sound-hint-arrow { width: 40px; height: 24px; color: var(--c-amber); animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+.sound.is-on .sound-hint, .sound.is-consented .sound-hint, .sound.is-open .sound-hint { opacity: 0; }
+.sound-pill { position: relative; }
 .sound-next svg { width: 16px; height: 16px; }
 
 /* mini égaliseur animé quand ça joue */
@@ -577,6 +603,9 @@ h1, h2, h3 { line-height: 1.1; margin: 0; letter-spacing: -0.02em; }
 @media (max-width: 640px) {
   body { font-size: 16px; }
   .nav-links { display: none; }
+  .sound-hint .long { display: none; }
+  .sound-hint .short { display: inline; }
+  .sound-hint-arrow { width: 30px; }
   .section { padding: 72px 16px; }
   .track { grid-template-columns: 74px 1fr; background-position: 74px 0; background-size: calc(100% - 74px) 100%; }
   .track-label { padding: 0 8px; font-size: 11px; gap: 6px; }

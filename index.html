@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
   <script>
     // Décide avant l'affichage si l'intro doit jouer (évite qu'elle flashe au refresh)
     (function () {
@@ -100,10 +100,17 @@
 
       <!-- Bouton son : coupé par défaut, propose d'activer l'audio -->
       <div class="sound" id="sound">
+        <p class="sound-hint" id="sound-hint" aria-hidden="true">
+          <span class="sound-hint-text"><span class="long">Clique pour écouter les morceaux d'elpy!</span><span class="short">Écoute ses beats</span></span>
+          <svg class="sound-hint-arrow" viewBox="0 0 44 26"><path d="M2 20 C 12 4, 26 2, 38 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M31 6 L39 11.5 L31 15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </p>
         <div class="sound-pill">
           <button class="sound-btn" id="sound-btn" type="button" aria-pressed="false" aria-haspopup="dialog">
             <span class="sound-ico" id="sound-ico" aria-hidden="true"></span>
             <span class="sound-label" id="sound-label">Son coupé</span>
+          </button>
+          <button class="sound-stop" id="sound-stop" type="button" aria-label="Arrêter la musique" title="Arrêter" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
           </button>
           <button class="sound-next" id="sound-next" type="button" aria-label="Beat suivant" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8 6-8 6zM16 6h2v12h-2z" fill="currentColor"/></svg>
@@ -311,8 +318,8 @@
     <button class="replay" id="replay" type="button">↻ Rejouer l'intro</button>
   </footer>
 
-  <script src="js/clips.js?v=6"></script>
-  <script src="js/intro.js?v=6"></script>
-  <script src="js/main.js?v=6"></script>
+  <script src="js/clips.js?v=7"></script>
+  <script src="js/intro.js?v=7"></script>
+  <script src="js/main.js?v=7"></script>
 </body>
 </html>
